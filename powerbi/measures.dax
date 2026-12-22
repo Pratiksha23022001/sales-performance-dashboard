@@ -1,17 +1,32 @@
--- Create each as a separate measure. Table name: sales_clean
-Total Revenue = SUM(sales_clean[sales])
-Total Profit = SUM(sales_clean[profit])
-Profit Margin % = DIVIDE([Total Profit], [Total Revenue])
-Total Orders = DISTINCTCOUNT(sales_clean[order_id])
-Average Order Value = DIVIDE([Total Revenue], [Total Orders])
-Revenue LY = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR('Date'[Date]))
-Revenue YoY % = DIVIDE([Total Revenue] - [Revenue LY], [Revenue LY])
+-- Create each expression as a separate Power BI measure.
+-- Table name: superstore_clean
 
--- Calculated table (Modeling > New table), then mark as date table
+Total Sales = SUM(superstore_clean[sales])
+Total Profit = SUM(superstore_clean[profit])
+Profit Margin = DIVIDE([Total Profit],[Total Sales],0)
+Total Orders = DISTINCTCOUNT(superstore_clean[order_id])
+Unique Customers = DISTINCTCOUNT(superstore_clean[customer_id])
+Units Sold = SUM(superstore_clean[quantity])
+Average Discount = AVERAGE(superstore_clean[discount])
+Average Order Value = DIVIDE([Total Sales],[Total Orders],0)
+Loss-Making Order Lines =
+CALCULATE(COUNTROWS(superstore_clean),FILTER(superstore_clean,superstore_clean[profit]<0))
+
+-- Create this as a calculated table, then mark it as the Date table.
 Date =
 ADDCOLUMNS(
-    CALENDAR(DATE(2024,1,1), DATE(2025,12,31)),
-    "Year", YEAR([Date]),
-    "Month", FORMAT([Date], "MMM"),
-    "Month No", MONTH([Date])
+ CALENDAR(MIN(superstore_clean[order_date]),MAX(superstore_clean[order_date])),
+ "Year",YEAR([Date]),
+ "Month",FORMAT([Date],"MMM"),
+ "Month Number",MONTH([Date]),
+ "Year-Month",FORMAT([Date],"YYYY-MM")
 )
+
+-- Sort Date[Month] by Date[Month Number].
+-- Relationship: Date[Date] (one) -> superstore_clean[order_date] (many).
+
+Sales Previous Year =
+CALCULATE([Total Sales],SAMEPERIODLASTYEAR('Date'[Date]))
+
+Sales YoY % =
+DIVIDE([Total Sales]-[Sales Previous Year],[Sales Previous Year],0)
