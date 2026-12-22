@@ -41,7 +41,7 @@ def main():
     for col in text_columns:
         df[col] = df[col].astype("string").str.strip()
     for col in ["order_date", "ship_date"]:
-        df[col] = pd.to_datetime(df[col], errors="coerce")
+        df[col] = pd.to_datetime(df[col], format="%m/%d/%Y", errors="coerce")
     for col in ["sales", "quantity", "discount", "profit"]:
         df[col] = pd.to_numeric(df[col], errors="coerce")
 
