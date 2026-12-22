@@ -96,6 +96,6 @@ Analyzed 9,994 Sample Superstore order lines using Python/Pandas and SQL to eval
 - [x] Python pipeline prepared for the Superstore schema
 - [x] SQL analysis queries prepared
 - [x] Power BI measures and build guide prepared
-- [ ] Run the pipeline locally and validate generated outputs
+- [x] Run the pipeline against the supplied CSV and validate generated outputs (9,994 rows loaded into SQLite)
 - [ ] Build and save the Power BI PBIX
 - [ ] Add genuine dashboard screenshots
