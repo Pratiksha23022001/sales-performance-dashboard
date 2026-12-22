@@ -1,89 +1,101 @@
-# Sales Performance Analysis & Business Intelligence
+# Superstore Sales Performance Analysis
 
-A portfolio project using the Sample - Superstore dataset to analyze sales, profitability, product performance, customers, and regional results.
+An end-to-end retail analytics portfolio project using the public educational Sample - Superstore dataset. It demonstrates data validation and cleaning with Python/Pandas, SQL business analysis with SQLite, and Power BI dashboard design.
 
-## Dataset at a glance
-- **Rows:** 9,994
-- **Columns:** 21
-- **Order date range:** 2014-01-03 to 2017-12-30
-- **Distinct orders:** 5,009
-- **Distinct customers:** 793
-- **Distinct products:** 1,862
-- **Total sales:** $2,297,200.86
-- **Total profit:** $286,397.02
-- **Average row-level discount:** 15.62%
+> **Dataset transparency:** This is a public sample/educational dataset, not proprietary company data and not evidence of employment with the retailer. Dataset source: [Kaggle — Sample Superstore Dataset](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final). It represents sample US retail transactions from 2014–2017.
 
-## Business questions
-1. How are sales and profit trending over time?
-2. Which product categories and subcategories contribute most to sales and profit?
-3. Which regions perform best, and where are losses concentrated?
-4. How do customer segments contribute to sales and profitability?
-5. How are discounts associated with profit and loss?
-6. Which products generate the highest sales and profit, and which generate losses?
+## Business objective
+Analyze order-line transactions to understand revenue, profit, product performance, customer segments, regional performance, shipping patterns and the relationship between discounts and profitability.
 
-## Project structure
-```text
-sales-performance-analysis/
-├── data/
-│   ├── raw/Sample - Superstore.csv
-│   └── processed/superstore_clean.csv
-├── sql/
-│   └── analysis_queries.sql
-├── python/
-│   └── exploratory_analysis.py
-├── power_bi/
-│   └── dax_measures.md
-├── docs/
-│   └── data_dictionary.md
-├── requirements.txt
-└── README.md
-```
+## Dataset
+- Source: [Kaggle — Sample Superstore Dataset](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final)
+- File expected locally: \`data/Sample - Superstore.csv\`
+- Shape: 9,994 rows × 21 columns
+- Order date range: 2014-01-03 to 2017-12-30
+- Grain: one row represents a product line on an order; an order can contain multiple rows.
+- Fields include order/ship dates, customer and segment, geography, product hierarchy, sales, quantity, discount and profit.
 
-## How to run
-### Python
-```bash
+### Dataset setup
+Download the CSV from the Kaggle source above and place it in \`data/\` without renaming it. The raw CSV is intentionally not committed to this repository; see [data/DATASET_INSTRUCTIONS.md](data/DATASET_INSTRUCTIONS.md).
+
+## Tools
+- Python and Pandas — data loading, validation, cleaning and EDA
+- SQLite and SQL — KPI, category, region, segment, product and discount analysis
+- Power BI and DAX — interactive KPI and reporting layer
+- Git/GitHub — version control and documentation
+
+## Run the Python pipeline
+Python 3.10+ recommended.
+
+\`\`\`bash
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python python/exploratory_analysis.py
-```
+python src/run_pipeline.py
+\`\`\`
 
-### SQL
-Import `data/processed/superstore_clean.csv` into a table named `superstore` using your SQL tool, then run `sql/analysis_queries.sql`. The queries use broadly supported SQL syntax; date functions may need small adjustments for your database.
+The script expects \`data/Sample - Superstore.csv\` and generates:
+- \`data/superstore_clean.csv\`
+- \`data/superstore_analysis.db\` (SQLite database, table: \`superstore_clean\`)
+- \`data/superstore_kpi_summary.csv\`
+- Category, region, segment, monthly and discount analysis CSVs
+- \`images/preview.png\`
 
-### Power BI
-1. Open Power BI Desktop.
-2. Select **Get data → Text/CSV**.
-3. Load `data/processed/superstore_clean.csv`.
-4. Set `order_date` and `ship_date` to Date; sales, profit, discount and quantity to numeric types.
-5. Create the measures in `power_bi/dax_measures.md`.
-6. Build the report pages suggested below.
+## SQL analysis
+After running the Python pipeline, open \`data/superstore_analysis.db\` with DB Browser for SQLite or another SQLite client and run [sql/03_superstore_analysis.sql](sql/03_superstore_analysis.sql). It covers executive KPIs, annual trends, category/subcategory performance, regional and segment analysis, top products, loss-making products, discount bands, shipping modes and product ranking with a window function.
 
-## Suggested Power BI report pages
-- **Executive overview:** Sales, Profit, Profit Margin, Orders, Quantity; monthly sales/profit trend.
-- **Product performance:** Sales and profit by category/subcategory; top and bottom products.
-- **Regional performance:** Sales and profit by region/state; map or bar chart.
-- **Customer analysis:** Sales and profit by segment; top customers.
-- **Discount analysis:** Discount band versus sales and profit; loss-making order lines.
+## Power BI
+Follow [powerbi/BUILD_GUIDE.md](powerbi/BUILD_GUIDE.md) and use \`data/superstore_clean.csv\`. DAX measures are in [powerbi/measures.dax](powerbi/measures.dax). Suggested report pages: Executive Overview, Product Performance, Regional Performance, Customer & Discount Analysis.
 
-## Verified observations from this dataset
-- Technology has the highest category sales ($836,154.03) and profit ($145,454.95).
-- Furniture generated $741,999.80 in sales but only $18,451.27 in profit.
-- The West region has the highest sales ($725,457.82) and profit ($108,418.45).
-- 2017 has the highest annual sales in the supplied data ($733,215.26).
-- 1,871 transaction rows have negative profit; investigate discounting and product mix rather than assuming all sales are profitable.
-- No missing values were detected in the 21 supplied columns.
+A completed \`.pbix\` has not yet been created. Save it from Power BI Desktop as \`powerbi/sales_performance_dashboard.pbix\` and add actual dashboard screenshots to \`images/\` only after building the report.
 
-These are descriptive findings, not causal conclusions. In particular, discount/profit relationships should be explored before making pricing recommendations.
+## Verified source-data checks
+The supplied CSV was inspected locally:
+- 9,994 rows and 21 columns
+- 0 missing values across supplied columns
+- 0 exact duplicate rows
+- 5,009 distinct orders; 793 distinct customers; 1,862 distinct products
+- Total sales: **$2,297,200.86**
+- Total profit: **$286,397.02**
+- Profit margin: **12.47%**
+- 1,871 order-line rows have negative profit
 
-## Data quality notes
-- The original CSV is retained unchanged under `data/raw/`.
-- The processed copy standardizes column names and converts dates to ISO format.
-- The source contains 9,994 rows and no null values in the supplied columns.
-- `Row ID` is a row identifier, not a business transaction key. Use distinct `Order ID` for order counts.
-- Profit can be negative; do not remove loss-making rows.
-- The data represents United States Superstore transactions and covers 2014–2017.
+### Category performance
 
-## Limitations
-This repository contains the dataset, reproducible Python analysis, SQL queries, and Power BI build instructions/measures. A `.pbix` dashboard file is not included; create and save it in Power BI Desktop after loading the processed CSV.
+| Category | Sales | Profit |
+|---|---:|---:|
+| Technology | $836,154.03 | $145,454.95 |
+| Furniture | $741,999.80 | $18,451.27 |
+| Office Supplies | $719,047.03 | $122,490.80 |
 
-## Portfolio description
-Analyzed 9,994 retail transaction records using Python and SQL to evaluate sales trends, profitability, product categories, customer segments, regional performance, and discount patterns. Prepared a cleaned dataset and Power BI dashboard specification with business-focused KPIs and analysis questions.
+### Regional performance
+
+| Region | Sales | Profit |
+|---|---:|---:|
+| West | $725,457.82 | $108,418.45 |
+| East | $678,781.24 | $91,522.78 |
+| Central | $501,239.89 | $39,706.36 |
+| South | $391,721.90 | $46,749.43 |
+
+These are descriptive observations, not causal conclusions. For example, a relationship between discount and profit does not prove that discounting caused a loss.
+
+## Data quality and analytical cautions
+- \`row_id\` identifies an order line, not a distinct order. Use distinct \`order_id\` for order counts.
+- One order may have multiple product rows. Do not deduplicate on Order ID.
+- Negative profit is valid information; retain it for analysis.
+- Postal codes are identifiers and should be treated as text.
+- Overall profit margin is total profit divided by total sales, not an unweighted average of row-level margins.
+- Discount/profit analysis is observational; avoid causal claims.
+
+## Portfolio summary
+Analyzed 9,994 Sample Superstore order lines using Python/Pandas and SQL to evaluate sales trends, profitability, product categories, customer segments, regional performance and discount patterns. Prepared Power BI DAX measures and a dashboard specification to communicate business KPIs and insights.
+
+## Status
+- [x] Dataset source and setup documented
+- [x] Python pipeline prepared for the Superstore schema
+- [x] SQL analysis queries prepared
+- [x] Power BI measures and build guide prepared
+- [ ] Run the pipeline locally and validate generated outputs
+- [ ] Build and save the Power BI PBIX
+- [ ] Add genuine dashboard screenshots
